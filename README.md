@@ -33,13 +33,21 @@ npm run dist
 
 打包命令会下载官方 scrcpy 发行包并校验 SHA-256；生成的 DMG 包含 scrcpy 和 adb。没有 Developer ID 证书时，本地构建使用临时签名，不能代替 Apple 公证；下载或拷贝到其他 Mac 后，macOS 仍可能阻止打开。
 
-推送与 `package.json` 版本一致的 `v*` 标签后，GitHub Actions 会分别构建 Apple Silicon 和 Intel DMG，签名、公证并验证应用后创建 Release 草稿。发布前需要在仓库的 Actions secrets 中配置：
+推送与 `package.json` 版本一致的 `v*` 标签后，GitHub Actions 会分别构建 Apple Silicon 和 Intel DMG，验证应用包签名后创建 Release 草稿。没有配置 Apple 凭据时使用临时签名；若需要正式签名和公证，请在仓库的 Actions secrets 中配置全部以下凭据：
 
 - `CSC_LINK`：Developer ID Application 证书及私钥导出的 `.p12` 文件，使用 base64 编码。
 - `CSC_KEY_PASSWORD`：该 `.p12` 文件的密码。
 - `APPLE_ID`、`APPLE_APP_SPECIFIC_PASSWORD`、`APPLE_TEAM_ID`：用于 Apple 公证的 Apple 账号、专用密码和开发者团队 ID。
 
-缺少任一凭据或签名、公证验证失败时，发布构建会停止，不会创建 Release 草稿。请勿将凭据提交到仓库。请在对应架构的 Mac 上打包，避免将错误架构的 scrcpy 放入 DMG。
+仅配置部分凭据，或签名、公证验证失败时，发布构建会停止。请勿将凭据提交到仓库。请在对应架构的 Mac 上打包，避免将错误架构的 scrcpy 放入 DMG。
+
+对于确认来自可信来源、但未公证的安装包，如果 macOS 阻止打开，可先将 DroidDrop 拖到“应用程序”，再在终端中仅移除该应用的下载隔离标记：
+
+```sh
+/usr/bin/xattr -dr com.apple.quarantine /Applications/DroidDrop.app
+```
+
+这会跳过 macOS 对该应用的下载来源验证；只对信任的安装包使用。也可以先尝试 [Apple 说明的“仍要打开”操作](https://support.apple.com/zh-cn/102445)。
 
 ## 开发
 
