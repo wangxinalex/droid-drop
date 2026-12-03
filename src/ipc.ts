@@ -21,7 +21,9 @@ import {
   removeEntry,
   renameEntry,
   captureScreenshot,
+  findAdb,
 } from "./adb";
+import { findScrcpy, MirrorManager } from "./mirror";
 import { saveScreenshot } from "./screenshot";
 import type { ConfirmationRequest, EntryInfo } from "./shared/types";
 
@@ -62,6 +64,40 @@ function confirmAction(
 
 // 界面通过 preload 暴露的 API 请求这些操作。
 export function registerIpcHandlers(): void {
+  const executable = findScrcpy(
+    app.isPackaged ? process.resourcesPath : undefined,
+  );
+  const bundled = path.join(process.resourcesPath, "scrcpy", "scrcpy");
+  const mirror = new MirrorManager(
+    {
+      executable,
+      adb: findAdb(),
+      serverPath:
+        executable === bundled
+          ? path.join(process.resourcesPath, "scrcpy", "scrcpy-server")
+          : undefined,
+    },
+    (state) => {
+      for (const window of BrowserWindow.getAllWindows()) {
+        if (!window.isDestroyed())
+          window.webContents.send("mirror-state", state);
+      }
+    },
+  );
+  app.on("before-quit", () => mirror.stopAll());
+  app.on("window-all-closed", () => mirror.stopAll());
+  ipcMain.handle("start-mirror", async (event, serial: string) => {
+    windowFor(event);
+    await mirror.start(serial);
+  });
+  ipcMain.handle("stop-mirror", (event, serial: string) => {
+    windowFor(event);
+    mirror.stop(serial);
+  });
+  ipcMain.handle("is-mirroring", (event, serial: string) => {
+    windowFor(event);
+    return mirror.isActive(serial);
+  });
   ipcMain.handle("capture-screenshot", async (event, serial: string) => {
     windowFor(event);
     const capturedAt = new Date();

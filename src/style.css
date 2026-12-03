@@ -182,7 +182,13 @@ header {
 .header-left {
   min-width: 0;
 }
-#screenshot {
+.device-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+#screenshot,
+#mirror {
   -webkit-app-region: no-drag;
   flex-shrink: 0;
   min-width: 118px;

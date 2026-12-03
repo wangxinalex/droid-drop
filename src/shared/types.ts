@@ -25,7 +25,17 @@ export interface ConfirmationRequest {
   detail: string;
 }
 
+export interface MirrorState {
+  serial: string;
+  active: boolean;
+  error?: string;
+}
+
 export interface DroidDropAPI {
+  startMirror(serial: string): Promise<void>;
+  stopMirror(serial: string): Promise<void>;
+  isMirroring(serial: string): Promise<boolean>;
+  onMirrorState(callback: (state: MirrorState) => void): void;
   captureScreenshot(serial: string): Promise<{
     destination: string;
     filename: string;

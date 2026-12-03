@@ -7,8 +7,9 @@
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.renderer.json && cp src/index.html src/style.css build/",
     "start": "npm run build && electron .",
     "test": "npm run build && node --test build/node/test/*.test.js",
-    "dist": "npm run build && electron-builder --mac",
-    "format": "prettier --write \"src/**/*.{ts,html,css}\" \"test/**/*.ts\" tsconfig*.json package.json"
+    "dist": "bash scripts/build-macos.sh",
+    "format": "prettier --write \"src/**/*.{ts,html,css}\" \"test/**/*.ts\" tsconfig*.json package.json",
+    "prepare:scrcpy": "bash scripts/prepare-scrcpy.sh"
   },
   "devDependencies": {
     "electron": "^37.0.0",
@@ -21,6 +22,7 @@
     "productName": "DroidDrop",
     "files": [
       "build/**/*",
+      "!build/scrcpy/**/*",
       "!build/node/test/**/*",
       "package.json"
     ],
@@ -31,6 +33,12 @@
         "zip"
       ],
       "icon": "assets/icon.icns"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "build/scrcpy",
+        "to": "scrcpy"
+      }
+    ]
   }
 }
