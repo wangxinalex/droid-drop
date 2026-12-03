@@ -33,7 +33,34 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run prepare:scrcpy
-      - run: npx electron-builder --mac dmg --publish never
+      - name: Sign, notarize and build DMG
+        shell: bash
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          for name in CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID; do
+            if [[ -z "${!name}" ]]; then
+              echo "Missing required GitHub Actions secret: $name" >&2
+              exit 1
+            fi
+          done
+          npx electron-builder --mac dmg --publish never --config.forceCodeSigning=true --config.mac.notarize=true
+      - name: Verify signed and notarized application
+        shell: bash
+        run: |
+          shopt -s nullglob
+          apps=(dist/mac*/DroidDrop.app)
+          if [[ ${#apps[@]} -ne 1 ]]; then
+            echo "Expected exactly one packaged DroidDrop.app" >&2
+            exit 1
+          fi
+          codesign --verify --deep --strict --verbose=2 "${apps[0]}"
+          xcrun stapler validate "${apps[0]}"
+          spctl --assess --type execute --verbose=4 "${apps[0]}"
       - uses: actions/upload-artifact@v4
         with:
           name: dmg-${{ matrix.arch }}

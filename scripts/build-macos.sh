@@ -19,4 +19,12 @@ done
 
 npm run build
 npm run prepare:scrcpy
-npx electron-builder --mac "--$native_arch" "$@"
+
+# Without a Developer ID, seal the local app with an ad-hoc signature so its
+# bundle remains internally consistent. This does not replace notarization.
+signing_args=()
+if [[ -z "${CSC_LINK:-}" && -z "${CSC_NAME:-}" ]] && \
+   ! security find-identity -v -p codesigning | grep -q '"Developer ID Application:'; then
+  signing_args+=(--config.mac.identity=- --config.mac.hardenedRuntime=false)
+fi
+npx electron-builder --mac "--$native_arch" "${signing_args[@]}" "$@"
