@@ -33,7 +33,44 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run prepare:scrcpy
-      - run: npx electron-builder --mac dmg --publish never
+      - name: Sign and build DMG
+        id: package
+        shell: bash
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          supplied=0
+          for name in CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID; do
+            [[ -z "${!name}" ]] || supplied=$((supplied + 1))
+          done
+          if [[ $supplied -eq 0 ]]; then
+            echo "mode=adhoc" >> "$GITHUB_OUTPUT"
+            npx electron-builder --mac dmg --publish never --config.mac.identity=- --config.mac.hardenedRuntime=false --config.mac.notarize=false
+          elif [[ $supplied -eq 5 ]]; then
+            echo "mode=notarized" >> "$GITHUB_OUTPUT"
+            npx electron-builder --mac dmg --publish never --config.forceCodeSigning=true --config.mac.notarize=true
+          else
+            echo "Configure all five Apple signing and notarization secrets, or leave all of them unset." >&2
+            exit 1
+          fi
+      - name: Verify packaged application
+        shell: bash
+        run: |
+          shopt -s nullglob
+          apps=(dist/mac*/DroidDrop.app)
+          if [[ ${#apps[@]} -ne 1 ]]; then
+            echo "Expected exactly one packaged DroidDrop.app" >&2
+            exit 1
+          fi
+          codesign --verify --deep --strict --verbose=2 "${apps[0]}"
+          if [[ "${{ steps.package.outputs.mode }}" == notarized ]]; then
+            xcrun stapler validate "${apps[0]}"
+            spctl --assess --type execute --verbose=4 "${apps[0]}"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: dmg-${{ matrix.arch }}
@@ -57,4 +94,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release create "$RELEASE_TAG" release-assets/*.dmg --verify-tag --draft --generate-notes
+        run: |
+          cat > release-notes.md <<'EOF'
+          安装包可能使用临时签名而未经过 Apple 公证，macOS 可能阻止打开。请只在确认下载来源可信后，参考 README 中的安装说明。
+          EOF
+          gh release create "$RELEASE_TAG" release-assets/*.dmg --verify-tag --draft --generate-notes --notes-file release-notes.md
