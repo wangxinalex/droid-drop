@@ -60,7 +60,7 @@ export function parseTimes(
   return result;
 }
 
-function findAdb(): string {
+export function findAdb(): string {
   const candidates = [
     process.env.ADB_PATH,
     process.env.ANDROID_HOME &&
@@ -68,6 +68,7 @@ function findAdb(): string {
     process.env.ANDROID_SDK_ROOT &&
       path.join(process.env.ANDROID_SDK_ROOT, "platform-tools", "adb"),
     path.join(os.homedir(), "Library/Android/sdk/platform-tools/adb"),
+    process.resourcesPath && path.join(process.resourcesPath, "scrcpy", "adb"),
   ].filter((candidate): candidate is string => Boolean(candidate));
   return (
     candidates.find((candidate) => {

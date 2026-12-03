@@ -22,6 +22,9 @@ const dialog = (id: string): HTMLDialogElement =>
   element(id) as HTMLDialogElement;
 
 let renameTarget: { serial: string; dir: string; name: string } | null = null;
+const activeMirrors = new Set<string>();
+let mirrorPending = false;
+let mirrorRevision = 0;
 
 const state: {
   devices: Device[];
@@ -110,6 +113,7 @@ async function refreshDevices(quiet = false, openFirst = false) {
       state.serial = null;
       state.request++;
       button("screenshot").classList.add("hidden");
+      button("mirror").classList.add("hidden");
       $("browser").classList.add("hidden");
       $("empty").classList.remove("hidden");
       $("title").textContent = "文件传输";
@@ -137,6 +141,17 @@ function selectDevice(device: Device) {
   $("title").textContent = deviceName(device);
   $("subtitle").textContent = device.serial;
   button("screenshot").classList.remove("hidden");
+  updateMirrorButton();
+  const revision = mirrorRevision;
+  void window.droiddrop
+    .isMirroring(device.serial)
+    .then((active) => {
+      if (revision !== mirrorRevision) return;
+      if (active) activeMirrors.add(device.serial);
+      else activeMirrors.delete(device.serial);
+      updateMirrorButton();
+    })
+    .catch((error) => toast(errorMessage(error), true));
   $("empty").classList.add("hidden");
   $("browser").classList.remove("hidden");
   $("status").textContent = "设备已连接";
@@ -219,6 +234,7 @@ function setBusy(busy: boolean, message = "") {
   button("refresh-files").disabled = busy;
   button("refresh").disabled = busy;
   button("screenshot").disabled = busy;
+  updateMirrorButton();
   $("browser").classList.toggle("busy", busy);
   $("status").textContent = busy
     ? message
@@ -227,6 +243,40 @@ function setBusy(busy: boolean, message = "") {
       : "等待设备连接";
   renderDevices();
 }
+
+function updateMirrorButton() {
+  const control = button("mirror");
+  const serial = state.serial;
+  const active = Boolean(serial && activeMirrors.has(serial));
+  control.classList.toggle("hidden", !serial);
+  control.disabled = state.busy || mirrorPending;
+  control.textContent = active ? "■  关闭镜像" : "▣  打开镜像";
+  control.setAttribute("aria-pressed", String(active));
+}
+
+window.droiddrop.onMirrorState(({ serial, active, error }) => {
+  mirrorRevision++;
+  if (active) activeMirrors.add(serial);
+  else activeMirrors.delete(serial);
+  updateMirrorButton();
+  if (error) toast(error, true);
+});
+
+$("mirror").addEventListener("click", async () => {
+  const serial = state.serial;
+  if (!serial || state.busy || mirrorPending) return;
+  mirrorPending = true;
+  updateMirrorButton();
+  try {
+    if (activeMirrors.has(serial)) await window.droiddrop.stopMirror(serial);
+    else await window.droiddrop.startMirror(serial);
+  } catch (error) {
+    toast(errorMessage(error), true);
+  } finally {
+    mirrorPending = false;
+    updateMirrorButton();
+  }
+});
 
 async function takeScreenshot() {
   if (state.busy || !state.serial) return;

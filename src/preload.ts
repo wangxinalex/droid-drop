@@ -3,8 +3,16 @@ import type {
   ConfirmationRequest,
   DroidDropAPI,
   EntryInfo,
+  MirrorState,
 } from "./shared/types";
 const api: DroidDropAPI = {
+  startMirror: (serial: string) => ipcRenderer.invoke("start-mirror", serial),
+  stopMirror: (serial: string) => ipcRenderer.invoke("stop-mirror", serial),
+  isMirroring: (serial: string) => ipcRenderer.invoke("is-mirroring", serial),
+  onMirrorState: (callback: (state: MirrorState) => void) =>
+    ipcRenderer.on("mirror-state", (_event, state: MirrorState) =>
+      callback(state),
+    ),
   captureScreenshot: (serial: string) =>
     ipcRenderer.invoke("capture-screenshot", serial),
   onConfirmation: (callback: (request: ConfirmationRequest) => void) =>
