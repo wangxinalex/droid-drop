@@ -1,6 +1,6 @@
 {
   "name": "droiddrop",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Move files between your Mac and Android devices with ADB",
   "main": "build/node/src/main.js",
   "scripts": {

@@ -48,6 +48,8 @@ jobs:
             [[ -z "${!name}" ]] || supplied=$((supplied + 1))
           done
           if [[ $supplied -eq 0 ]]; then
+            # electron-builder treats an empty CSC_LINK as a certificate path.
+            unset CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID
             echo "mode=adhoc" >> "$GITHUB_OUTPUT"
             npx electron-builder --mac dmg --publish never --config.mac.identity=- --config.mac.hardenedRuntime=false --config.mac.notarize=false
           elif [[ $supplied -eq 5 ]]; then
