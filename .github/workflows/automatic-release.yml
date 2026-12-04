@@ -96,9 +96,9 @@ jobs:
         shell: bash
         run: |
           shopt -s nullglob
-          apps=(dist/mac*/DroidDrop.app)
+          apps=(dist/mac*/'Droid Bridge.app')
           if [[ ${#apps[@]} -ne 1 ]]; then
-            echo "Expected exactly one packaged DroidDrop.app" >&2
+            echo "Expected exactly one packaged Droid Bridge.app" >&2
             exit 1
           fi
           codesign --verify --deep --strict --verbose=2 "${apps[0]}"
@@ -136,8 +136,8 @@ jobs:
           merge-multiple: true
       - name: Check both release assets
         run: |
-          test -s "release-assets/DroidDrop-${RELEASE_VERSION}-arm64.dmg"
-          test -s "release-assets/DroidDrop-${RELEASE_VERSION}.dmg"
+          test -s "release-assets/Droid Bridge-${RELEASE_VERSION}-arm64.dmg"
+          test -s "release-assets/Droid Bridge-${RELEASE_VERSION}.dmg"
         env:
           RELEASE_VERSION: ${{ needs.plan.outputs.version }}
       - name: Publish tag, release notes and installers

@@ -9,7 +9,7 @@ function createWindow() {
     minWidth: 760,
     minHeight: 540,
     backgroundColor: "#f5f5f1",
-    title: "DroidDrop",
+    title: "Droid Bridge",
     titleBarStyle: "hiddenInset",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),

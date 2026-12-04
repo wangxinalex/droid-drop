@@ -63,9 +63,9 @@ jobs:
         shell: bash
         run: |
           shopt -s nullglob
-          apps=(dist/mac*/DroidDrop.app)
+          apps=(dist/mac*/'Droid Bridge.app')
           if [[ ${#apps[@]} -ne 1 ]]; then
-            echo "Expected exactly one packaged DroidDrop.app" >&2
+            echo "Expected exactly one packaged Droid Bridge.app" >&2
             exit 1
           fi
           codesign --verify --deep --strict --verbose=2 "${apps[0]}"

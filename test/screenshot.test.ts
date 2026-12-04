@@ -19,8 +19,8 @@ test("saves captures directly with unique filenames without overwriting", async 
     const second = await saveScreenshot(png, root, time);
     assert.notEqual(first, second);
     assert.equal(path.dirname(first), root);
-    assert.equal(path.basename(first), "DroidDrop-2026-11-26-22-32-10.png");
-    assert.equal(path.basename(second), "DroidDrop-2026-11-26-22-32-10-1.png");
+    assert.equal(path.basename(first), "Droid Bridge-2026-11-26-22-32-10.png");
+    assert.equal(path.basename(second), "Droid Bridge-2026-11-26-22-32-10-1.png");
     assert.deepEqual(await fs.readFile(first), png);
     assert.deepEqual(await fs.readFile(second), png);
   } finally {
