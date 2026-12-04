@@ -2,6 +2,14 @@ import { app, BrowserWindow } from "electron";
 import * as path from "node:path";
 import { registerIpcHandlers } from "./ipc";
 
+const productName = "Droid Bridge";
+
+if (process.platform === "darwin") {
+  // Keep the existing Electron profile when changing the native menu name.
+  app.setPath("userData", app.getPath("userData"));
+  app.name = productName;
+}
+
 function createWindow() {
   const window = new BrowserWindow({
     width: 1120,
@@ -9,7 +17,7 @@ function createWindow() {
     minWidth: 760,
     minHeight: 540,
     backgroundColor: "#f5f5f1",
-    title: "Droid Bridge",
+    title: productName,
     titleBarStyle: "hiddenInset",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
