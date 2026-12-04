@@ -13,7 +13,7 @@
   },
   "devDependencies": {
     "conventional-changelog-conventionalcommits": "9.3.1",
-    "electron": "^37.0.0",
+    "electron": "^43.9.1",
     "electron-builder": "^26.0.12",
     "prettier": "^3.9.10",
     "semantic-release": "25.0.9",
@@ -30,6 +30,7 @@
     ],
     "mac": {
       "category": "public.app-category.utilities",
+      "minimumSystemVersion": "12.0",
       "target": [
         "dmg",
         "zip"

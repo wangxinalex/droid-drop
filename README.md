@@ -4,7 +4,7 @@ Mac 上的 Android 文件传输与设备镜像工具。通过 ADB 显示连接�
 
 ## 运行
 
-需要 macOS、Node.js 及 [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools)。在手机上开启开发者选项和 USB 调试，并在连接后允许调试；模拟器启动后会自动显示。
+需要 macOS 12 或更高版本、Node.js 22.14 或更高版本及 [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools)。在手机上开启开发者选项和 USB 调试，并在连接后允许调试；模拟器启动后会自动显示。
 
 ```sh
 npm install
