@@ -1,5 +1,6 @@
 import { sortEntries, type SortKey, type SortDirection } from "./sort.js";
 import type { FileEntry } from "./shared/types.js";
+import { createIcon } from "./icons.js";
 
 function formatTime(seconds: number | null) {
   if (seconds == null) return "不可用";
@@ -39,9 +40,10 @@ function createFileRow(entry: FileEntry, actions: FileActions): HTMLDivElement {
   row.className = "file-row";
   const name = document.createElement("button");
   name.className = "file-name";
-  const icon = document.createElement("span");
-  icon.className = entry.isDirectory ? "file-icon folder" : "file-icon";
-  icon.textContent = entry.isDirectory ? "▰" : "▤";
+  const icon = createIcon(
+    entry.isDirectory ? "folder" : "document",
+    "file-icon",
+  );
   const label = document.createElement("span");
   label.textContent = entry.name;
   name.append(icon, label);
@@ -58,19 +60,19 @@ function createFileRow(entry: FileEntry, actions: FileActions): HTMLDivElement {
   downloadButton.className = "download";
   downloadButton.title = "保存到 Mac";
   downloadButton.setAttribute("aria-label", `保存 ${entry.name} 到 Mac`);
-  downloadButton.textContent = "↓";
+  downloadButton.append(createIcon("download"));
   downloadButton.addEventListener("click", () => actions.download(entry));
   const renameButton = document.createElement("button");
   renameButton.className = "rename";
   renameButton.title = "重命名";
   renameButton.setAttribute("aria-label", `重命名 ${entry.name}`);
-  renameButton.textContent = "✎";
+  renameButton.append(createIcon("edit"));
   renameButton.addEventListener("click", () => actions.rename(entry));
   const deleteButton = document.createElement("button");
   deleteButton.className = "delete";
   deleteButton.title = "删除";
   deleteButton.setAttribute("aria-label", `删除 ${entry.name}`);
-  deleteButton.textContent = "×";
+  deleteButton.append(createIcon("delete"));
   deleteButton.addEventListener("click", () => actions.remove(entry));
   const buttons = document.createElement("div");
   buttons.className = "file-actions";

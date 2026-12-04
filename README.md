@@ -49,6 +49,10 @@ npm run dist
 
 这会跳过 macOS 对该应用的下载来源验证；只对信任的安装包使用。也可以先尝试 [Apple 说明的“仍要打开”操作](https://support.apple.com/zh-cn/102445)。
 
+## 图标
+
+界面使用 [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons)。图标以 SVG 形式随应用打包，许可证见 `src/icons/LICENSE`。
+
 ## 开发
 
 应用源码和测试使用 TypeScript，`npm run build` 会先进行严格类型检查，再将 Electron 主进程与界面代码编译到 `build/`。`npm run format` 可统一格式化源码。

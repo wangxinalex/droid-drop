@@ -1,7 +1,7 @@
 :root {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #252b28;
-  background: #fff;
+  color: #242424;
+  background: #f5f6f8;
   font-synthesis: none;
 }
 * {
@@ -23,7 +23,7 @@ button:disabled {
 }
 button:focus-visible,
 input:focus-visible {
-  outline: 2px solid #668b73;
+  outline: 2px solid #0f6cbd;
   outline-offset: 2px;
 }
 .hidden {
@@ -37,8 +37,8 @@ input:focus-visible {
   padding: 50px 20px 22px;
   display: flex;
   flex-direction: column;
-  background: #f7f8f7;
-  border-right: 1px solid #e9ecea;
+  background: #f2f4f6;
+  border-right: 1px solid #e1e1e1;
 }
 /* 隐藏系统标题栏后，顶部仍需保留可拖动区域。 */
 .sidebar::before {
@@ -60,7 +60,7 @@ input:focus-visible {
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: #294c37;
+  background: #0f6cbd;
   color: #fff;
   font-size: 19px;
 }
@@ -76,20 +76,20 @@ input:focus-visible {
   margin: 48px 4px 12px;
   font-size: 11px;
   font-weight: 600;
-  color: #8a9490;
+  color: #707070;
 }
 .icon-btn {
   border: 0;
   background: none;
-  color: #7e8982;
+  color: #616161;
   font-size: 20px;
   line-height: 1;
   padding: 4px;
   border-radius: 5px;
 }
 .icon-btn:hover {
-  background: #edf0ed;
-  color: #34483a;
+  background: #e5e5e5;
+  color: #242424;
 }
 .devices {
   display: flex;
@@ -98,7 +98,7 @@ input:focus-visible {
   overflow: auto;
 }
 .no-devices {
-  color: #929c95;
+  color: #707070;
   font-size: 12px;
   padding: 0 4px;
 }
@@ -112,22 +112,14 @@ input:focus-visible {
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #323e36;
+  color: #242424;
   text-align: left;
 }
 .device:hover {
-  background: #edf1ed;
+  background: #e8edf3;
 }
 .device.selected {
-  background: #e4ece5;
-}
-.device-icon {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  flex-shrink: 0;
-  color: #6a8170;
-  font-size: 23px;
+  background: #e4edf7;
 }
 .device-info {
   min-width: 0;
@@ -145,21 +137,21 @@ input:focus-visible {
 }
 .device-info small {
   margin-top: 4px;
-  color: #78877b;
+  color: #616161;
   font-size: 10px;
 }
 .sidebar-bottom {
   margin-top: auto;
   padding: 18px 4px 0;
-  border-top: 1px solid #e3e8e4;
+  border-top: 1px solid #e1e1e1;
 }
 .sidebar-bottom strong {
-  color: #657269;
+  color: #616161;
   font-size: 11px;
 }
 .sidebar-bottom p {
   margin: 6px 0 0;
-  color: #87928a;
+  color: #707070;
   font-size: 11px;
   line-height: 1.6;
 }
@@ -173,7 +165,7 @@ main {
 header {
   -webkit-app-region: drag;
   user-select: none;
-  padding: 54px 44px 27px;
+  padding: 54px 44px 10px;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -201,17 +193,18 @@ h1 {
 }
 header p {
   margin: 0;
-  color: #87928a;
+  color: #707070;
   font-size: 12px;
 }
 .content {
   flex: 1;
   min-height: 0;
-  margin: 0 44px;
+  margin: 0 28px;
   overflow: hidden;
 }
 .empty {
-  height: 100%;
+  height: calc(100% - 16px);
+  margin: 16px 16px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -219,8 +212,9 @@ header p {
   gap: 18px;
   text-align: center;
   padding: 20px;
-  border-radius: 16px;
-  background: #f7f9f7;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background: #ffffff;
 }
 .empty-art {
   display: grid;
@@ -229,62 +223,68 @@ header p {
   width: 96px;
   height: 96px;
   border-radius: 30px;
-  background: #e4eee7;
-  color: #315c40;
+  background: #ebf3fc;
+  color: #0f6cbd;
   font-size: 42px;
 }
 .empty h2 {
   margin: 0;
-  color: #24362a;
+  color: #242424;
   font-size: 24px;
   font-weight: 700;
 }
 .empty p {
   margin: 0;
-  color: #66796b;
+  color: #616161;
   font-size: 14px;
   line-height: 22px;
 }
 .empty .button.primary {
   min-width: 220px;
-  padding: 12px 20px;
-  border-color: #315c40;
+  min-height: 42px;
+  padding: 10px 20px;
+  border-color: #0f6cbd;
   border-radius: 10px;
-  background: #315c40;
+  background: #0f6cbd;
   font-size: 14px;
 }
 .empty .button.primary:hover {
-  background: #3e704e;
+  background: #115ea3;
 }
 .button {
-  padding: 9px 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 7px 10px;
   border-radius: 7px;
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
 .button.secondary {
-  border: 1px solid #e0e6e1;
+  border: 1px solid #d1d1d1;
   background: #fff;
-  color: #46544a;
+  color: #424242;
 }
 .button.secondary:hover {
-  background: #f6f8f6;
+  background: #f5f5f5;
 }
 .button.primary {
-  border: 1px solid #294c37;
-  background: #294c37;
+  border: 1px solid #0f6cbd;
+  background: #0f6cbd;
   color: #fff;
 }
 .button.primary:hover {
-  background: #365e44;
-}
-.button.primary span {
-  margin-right: 4px;
-  font-size: 15px;
+  background: #115ea3;
 }
 .browser {
   height: 100%;
+  padding: 15px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background: #fff;
   display: flex;
   flex-direction: column;
 }
@@ -306,7 +306,7 @@ header p {
 }
 .count {
   margin-left: 6px;
-  color: #929e95;
+  color: #707070;
   font-size: 11px;
   font-weight: 400;
 }
@@ -316,10 +316,10 @@ header p {
   gap: 10px;
   min-height: 40px;
   padding: 0 10px;
-  border: 1px solid #e9ede9;
+  border: 1px solid transparent;
   border-radius: 7px;
-  background: #fafbfa;
-  color: #66736a;
+  background: #f7f7f7;
+  color: #616161;
   font-size: 12px;
 }
 .pathbar #path {
@@ -331,9 +331,9 @@ header p {
 .path-up {
   padding: 0 10px 0 2px;
   border: 0;
-  border-right: 1px solid #e5ebe5;
+  border-right: 1px solid #e1e1e1;
   background: none;
-  color: #75847a;
+  color: #616161;
   font-size: 17px;
 }
 .list-heading,
@@ -345,8 +345,8 @@ header p {
 }
 .list-heading {
   padding: 20px 8px 10px;
-  border-bottom: 1px solid #e9ede9;
-  color: #929c95;
+  border-bottom: 1px solid #e5e5e5;
+  color: #707070;
   font-size: 11px;
 }
 .sort-heading {
@@ -359,18 +359,21 @@ header p {
   white-space: nowrap;
 }
 .sort-heading:hover {
-  color: #294c37;
+  color: #0f6cbd;
 }
 .file-list {
   overflow: auto;
 }
+.file-list:empty {
+  display: none;
+}
 .file-row {
   min-height: 52px;
   padding: 0 4px;
-  border-bottom: 1px solid #f1f3f1;
+  border-bottom: 1px solid #ededed;
 }
 .file-row:hover {
-  background: #fafbfa;
+  background: #f7f7f7;
 }
 .file-name {
   display: flex;
@@ -379,7 +382,7 @@ header p {
   min-width: 0;
   border: 0;
   background: none;
-  color: #344039;
+  color: #242424;
   text-align: left;
   font-size: 12px;
 }
@@ -388,21 +391,9 @@ header p {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.file-icon {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  color: #9ba9a0;
-  font-size: 17px;
-}
-.file-icon.folder {
-  color: #7d9d84;
-}
 .file-time {
   overflow: hidden;
-  color: #87938a;
+  color: #707070;
   font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -419,25 +410,25 @@ header p {
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #7c8b80;
+  color: #616161;
   font-size: 17px;
 }
 .download:hover,
 .rename:hover {
-  background: #edf2ed;
-  color: #294c37;
+  background: #ebf3fc;
+  color: #0f6cbd;
 }
 .delete {
-  color: #a98680;
+  color: #616161;
   font-size: 19px;
 }
 .delete:hover {
-  background: #faf0ef;
-  color: #a34f45;
+  background: #fdf0f0;
+  color: #b10e1c;
 }
 .file-empty {
   margin: auto;
-  color: #929e95;
+  color: #707070;
   text-align: center;
   font-size: 12px;
   line-height: 1.8;
@@ -449,7 +440,7 @@ header p {
 footer {
   height: 44px;
   padding: 15px 44px 0;
-  color: #87938a;
+  color: #707070;
   font-size: 11px;
 }
 .status-dot {
@@ -458,18 +449,18 @@ footer {
   height: 6px;
   margin-right: 8px;
   border-radius: 50%;
-  background: #8fb99a;
+  background: #107c10;
 }
 .folder-dialog {
   width: 340px;
   padding: 24px;
-  border: 1px solid #e2e8e3;
+  border: 1px solid #d1d1d1;
   border-radius: 12px;
-  color: #252b28;
-  box-shadow: 0 16px 50px #1d302425;
+  color: #242424;
+  box-shadow: 0 16px 50px #00000025;
 }
 .folder-dialog::backdrop {
-  background: #1c302466;
+  background: #24242466;
 }
 .folder-dialog h2 {
   margin: 0 0 8px;
@@ -477,27 +468,27 @@ footer {
 }
 .folder-dialog p {
   margin: 0 0 22px;
-  color: #849188;
+  color: #707070;
   font-size: 12px;
 }
 .folder-dialog label {
   display: block;
   margin-bottom: 8px;
-  color: #65736a;
+  color: #616161;
   font-size: 11px;
   font-weight: 600;
 }
 .folder-dialog input {
   width: 100%;
   padding: 10px;
-  border: 1px solid #dce4dd;
+  border: 1px solid #d1d1d1;
   border-radius: 7px;
   font: inherit;
   font-size: 13px;
 }
 .folder-dialog .rename-error {
   margin: 8px 0 0;
-  color: #ad5147;
+  color: #b10e1c;
   overflow-wrap: anywhere;
 }
 .dialog-actions {
@@ -513,15 +504,15 @@ footer {
   max-width: 450px;
   padding: 12px 16px;
   border-radius: 8px;
-  background: #294c37;
+  background: #0f6cbd;
   color: white;
   font-size: 12px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  box-shadow: 0 8px 25px #283d2920;
+  box-shadow: 0 8px 25px #00000020;
 }
 .toast.error {
-  background: #86443b;
+  background: #a4262c;
 }
 @media (max-width: 850px) {
   .toast {
@@ -537,8 +528,8 @@ footer {
     padding-right: 28px;
   }
   .content {
-    margin-left: 28px;
-    margin-right: 28px;
+    margin-left: 12px;
+    margin-right: 12px;
   }
   footer {
     padding-left: 28px;
@@ -563,13 +554,40 @@ footer {
   background: #a92e2a;
 }
 .button.confirm {
-  border: 1px solid #1769c2;
-  background: #1769c2;
+  border: 1px solid #0f6cbd;
+  background: #0f6cbd;
   color: #fff;
 }
 .button.confirm:hover {
-  background: #11569f;
+  background: #115ea3;
 }
 #confirm-title {
   overflow-wrap: anywhere;
+}
+
+/* Fluent System Icons are decorative; controls provide their accessible names. */
+.icon,
+.device-icon,
+.file-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+.empty-art img {
+  width: 40px;
+  height: 40px;
+}
+.icon-btn,
+.path-up,
+.download,
+.rename,
+.delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.device-icon,
+.file-icon {
+  object-fit: contain;
 }

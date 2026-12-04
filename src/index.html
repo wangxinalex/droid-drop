@@ -14,7 +14,9 @@
   <body>
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-icon">↗</div>
+        <div class="brand-icon">
+          <img class="icon" src="icons/brand.svg" alt="" />
+        </div>
         <strong>DroidDrop</strong>
       </div>
       <div class="side-heading">
@@ -25,7 +27,7 @@
           title="刷新设备"
           aria-label="刷新设备"
         >
-          ↻
+          <img class="icon" src="icons/sync.svg" alt="" />
         </button>
       </div>
       <div id="devices" class="devices"></div>
@@ -44,20 +46,28 @@
         </div>
         <div class="device-actions">
           <button id="mirror" class="button secondary hidden" type="button">
-            ▣ &nbsp; 打开镜像
+            <img class="icon" src="icons/cast.svg" alt="" /><span
+              >打开镜像</span
+            >
           </button>
           <button id="screenshot" class="button secondary hidden" type="button">
-            ▣ &nbsp; 设备截屏
+            <img class="icon" src="icons/screenshot.svg" alt="" /><span
+              >设备截屏</span
+            >
           </button>
         </div>
       </header>
       <section class="content">
         <div id="empty" class="empty">
-          <div class="empty-art" aria-hidden="true">↔</div>
+          <div class="empty-art" aria-hidden="true">
+            <img src="icons/swap.svg" alt="" />
+          </div>
           <h2>连接你的 Android 设备</h2>
           <p>使用 USB 连接设备并开启 USB 调试，<br />或启动 Android 模拟器。</p>
           <button id="empty-refresh" class="button primary">
-            ↻ &nbsp; 查找并打开设备
+            <img class="icon" src="icons/sync-white.svg" alt="" /><span
+              >查找并打开设备</span
+            >
           </button>
         </div>
         <div id="browser" class="browser hidden">
@@ -67,15 +77,19 @@
             </div>
             <div class="toolbar-actions">
               <button id="new-folder" class="button secondary">
-                ＋ 新建文件夹</button
+                <img class="icon" src="icons/add.svg" alt="" /><span
+                  >新建文件夹</span
+                ></button
               ><button id="upload" class="button primary">
-                <span>↑</span> 发送文件到设备
+                <img class="icon" src="icons/upload.svg" alt="" /><span
+                  >发送文件到设备</span
+                >
               </button>
             </div>
           </div>
           <div class="pathbar">
             <button id="up" class="path-up" title="上一级" aria-label="上一级">
-              ↑</button
+              <img class="icon" src="icons/up.svg" alt="" /></button
             ><span id="path"></span
             ><button
               id="refresh-files"
@@ -83,7 +97,7 @@
               title="刷新文件"
               aria-label="刷新文件"
             >
-              ↻
+              <img class="icon" src="icons/sync.svg" alt="" />
             </button>
           </div>
           <div class="list-heading">

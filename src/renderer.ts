@@ -1,5 +1,6 @@
 import type { SortKey, SortDirection } from "./sort.js";
 import { renderFileList } from "./file-list.js";
+import { createIcon } from "./icons.js";
 import { listenForConfirmations } from "./confirmation-dialog.js";
 import type { Device, DroidDropAPI, FileEntry } from "./shared/types.js";
 
@@ -78,9 +79,7 @@ function renderDevices() {
     const button = document.createElement("button");
     button.className = `device${state.serial === device.serial ? " selected" : ""}`;
     button.disabled = device.state !== "device" || state.busy;
-    const icon = document.createElement("span");
-    icon.className = "device-icon";
-    icon.textContent = device.emulator ? "▣" : "▯";
+    const icon = createIcon("phone", "device-icon");
     const info = document.createElement("span");
     info.className = "device-info";
     const name = document.createElement("strong");
@@ -250,7 +249,8 @@ function updateMirrorButton() {
   const active = Boolean(serial && activeMirrors.has(serial));
   control.classList.toggle("hidden", !serial);
   control.disabled = state.busy || mirrorPending;
-  control.textContent = active ? "■  关闭镜像" : "▣  打开镜像";
+  const label = control.querySelector("span");
+  if (label) label.textContent = active ? "关闭镜像" : "打开镜像";
   control.setAttribute("aria-pressed", String(active));
 }
 
