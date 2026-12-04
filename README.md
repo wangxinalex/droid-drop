@@ -33,7 +33,11 @@ npm run dist
 
 打包命令会下载官方 scrcpy 发行包并校验 SHA-256；生成的 DMG 包含 scrcpy 和 adb。没有 Developer ID 证书时，本地构建使用临时签名，不能代替 Apple 公证；下载或拷贝到其他 Mac 后，macOS 仍可能阻止打开。
 
-推送与 `package.json` 版本一致的 `v*` 标签后，GitHub Actions 会分别构建 Apple Silicon 和 Intel DMG，验证应用包签名后创建 Release 草稿。没有配置 Apple 凭据时使用临时签名；若需要正式签名和公证，请在仓库的 Actions secrets 中配置全部以下凭据：
+合并到 `main` 后，自动发布工作流通过 Conventional Commits 判断是否需要发布：`fix:` 生成补丁版本，`feat:` 生成次版本，带 `!` 或 `BREAKING CHANGE:` 的变更生成主版本；`docs:`、`ci:` 等不触发发布。使用 squash 合并时，PR 标题应采用相同格式。工作流计算版本、构建并验证 Apple Silicon 和 Intel DMG，随后自动创建标签和公开的 GitHub Release；构建失败时不会发布。构建失败后可在 Actions 中重新运行该工作流。
+
+发布版本以 Git 标签和 GitHub Release 为准。自动构建时会将计算出的版本写入构建工作区的 `package.json`，不会向受保护的 `main` 提交版本更新，因此仓库里的版本号可能比最新 Release 低。本地手动打包若要使用发布版本，需要先设置相应版本号。
+
+原有手动流程仍可使用：推送与 `package.json` 版本一致的 `v*` 标签后，GitHub Actions 会构建安装包并创建 Release 草稿。没有配置 Apple 凭据时使用临时签名；若需要正式签名和公证，请在仓库的 Actions secrets 中配置全部以下凭据：
 
 - `CSC_LINK`：Developer ID Application 证书及私钥导出的 `.p12` 文件，使用 base64 编码。
 - `CSC_KEY_PASSWORD`：该 `.p12` 文件的密码。

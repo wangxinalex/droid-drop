@@ -6,15 +6,17 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.renderer.json && cp src/index.html src/style.css build/ && mkdir -p build/icons && cp src/icons/* build/icons/",
     "start": "npm run build && electron .",
-    "test": "npm run build && node --test build/node/test/*.test.js",
+    "test": "npm run build && node --test build/node/test/*.test.js test/*.test.mjs",
     "dist": "bash scripts/build-macos.sh",
     "format": "prettier --write \"src/**/*.{ts,html,css}\" \"test/**/*.ts\" tsconfig*.json package.json",
     "prepare:scrcpy": "bash scripts/prepare-scrcpy.sh"
   },
   "devDependencies": {
+    "conventional-changelog-conventionalcommits": "9.3.1",
     "electron": "^37.0.0",
     "electron-builder": "^26.0.12",
     "prettier": "^3.9.10",
+    "semantic-release": "25.0.9",
     "typescript": "^7.0.2"
   },
   "build": {

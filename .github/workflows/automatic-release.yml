@@ -1,0 +1,147 @@
+name: Automatic release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Serialize releases; a later run will include any commits not yet released.
+concurrency:
+  group: automatic-release-main
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Determine next release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      release: ${{ steps.plan.outputs.release }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - id: plan
+        name: Analyze conventional commits
+        run: node scripts/plan-release.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build:
+    name: Build release macOS (${{ matrix.arch }})
+    needs: plan
+    if: needs.plan.outputs.release == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Apply calculated version to build
+        run: npm version "$RELEASE_VERSION" --no-git-tag-version --ignore-scripts
+        env:
+          RELEASE_VERSION: ${{ needs.plan.outputs.version }}
+      - run: npm test
+      - run: npm run prepare:scrcpy
+      - name: Sign and build DMG
+        id: package
+        shell: bash
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          supplied=0
+          for name in CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID; do
+            [[ -z "${!name}" ]] || supplied=$((supplied + 1))
+          done
+          if [[ $supplied -eq 0 ]]; then
+            # electron-builder treats an empty CSC_LINK as a certificate path.
+            unset CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID
+            echo "mode=adhoc" >> "$GITHUB_OUTPUT"
+            npx electron-builder --mac dmg --publish never --config.mac.identity=- --config.mac.hardenedRuntime=false --config.mac.notarize=false
+          elif [[ $supplied -eq 5 ]]; then
+            echo "mode=notarized" >> "$GITHUB_OUTPUT"
+            npx electron-builder --mac dmg --publish never --config.forceCodeSigning=true --config.mac.notarize=true
+          else
+            echo "Configure all five Apple signing and notarization secrets, or leave all of them unset." >&2
+            exit 1
+          fi
+      - name: Verify packaged application
+        shell: bash
+        run: |
+          shopt -s nullglob
+          apps=(dist/mac*/DroidDrop.app)
+          if [[ ${#apps[@]} -ne 1 ]]; then
+            echo "Expected exactly one packaged DroidDrop.app" >&2
+            exit 1
+          fi
+          codesign --verify --deep --strict --verbose=2 "${apps[0]}"
+          if [[ "${{ steps.package.outputs.mode }}" == notarized ]]; then
+            xcrun stapler validate "${apps[0]}"
+            spctl --assess --type execute --verbose=4 "${apps[0]}"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dmg-${{ matrix.arch }}
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    needs: [plan, build]
+    if: needs.plan.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dmg-*
+          path: release-assets
+          merge-multiple: true
+      - name: Check both release assets
+        run: |
+          test -s "release-assets/DroidDrop-${RELEASE_VERSION}-arm64.dmg"
+          test -s "release-assets/DroidDrop-${RELEASE_VERSION}.dmg"
+        env:
+          RELEASE_VERSION: ${{ needs.plan.outputs.version }}
+      - name: Publish tag, release notes and installers
+        run: node scripts/publish-release.mjs
+        env:
+          RELEASE_VERSION: ${{ needs.plan.outputs.version }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
