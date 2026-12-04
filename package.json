@@ -4,7 +4,7 @@
   "description": "Move files between your Mac and Android devices with ADB",
   "main": "build/node/src/main.js",
   "scripts": {
-    "build": "tsc -p tsconfig.json && tsc -p tsconfig.renderer.json && cp src/index.html src/style.css build/",
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.renderer.json && cp src/index.html src/style.css build/ && mkdir -p build/icons && cp src/icons/* build/icons/",
     "start": "npm run build && electron .",
     "test": "npm run build && node --test build/node/test/*.test.js",
     "dist": "bash scripts/build-macos.sh",
