@@ -21,7 +21,7 @@
   },
   "build": {
     "appId": "com.droiddrop.app",
-    "productName": "DroidDrop",
+    "productName": "Droid Bridge",
     "files": [
       "build/**/*",
       "!build/scrcpy/**/*",
