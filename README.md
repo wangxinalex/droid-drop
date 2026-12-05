@@ -37,13 +37,13 @@ npm run dist
 
 发布版本以 Git 标签和 GitHub Release 为准。自动构建时会将计算出的版本写入构建工作区的 `package.json`，不会向受保护的 `main` 提交版本更新，因此仓库里的版本号可能比最新 Release 低。本地手动打包若要使用发布版本，需要先设置相应版本号。
 
-原有手动流程仍可使用：推送与 `package.json` 版本一致的 `v*` 标签后，GitHub Actions 会构建安装包并创建 Release 草稿。没有配置 Apple 凭据时使用临时签名；若需要正式签名和公证，请在仓库的 Actions secrets 中配置全部以下凭据：
+原有手动流程仍可使用：推送与 `package.json` 版本一致的 `v*` 标签后，GitHub Actions 会构建安装包并创建 Release 草稿。两种发布流程都可以签名并公证最终 DMG。在 GitHub 仓库的 **Settings → Secrets and variables → Actions** 中配置全部以下凭据：
 
 - `CSC_LINK`：Developer ID Application 证书及私钥导出的 `.p12` 文件，使用 base64 编码。
 - `CSC_KEY_PASSWORD`：该 `.p12` 文件的密码。
 - `APPLE_ID`、`APPLE_APP_SPECIFIC_PASSWORD`、`APPLE_TEAM_ID`：用于 Apple 公证的 Apple 账号、专用密码和开发者团队 ID。
 
-仅配置部分凭据，或签名、公证验证失败时，发布构建会停止。请勿将凭据提交到仓库。请在对应架构的 Mac 上打包，避免将错误架构的 scrcpy 放入 DMG。
+凭据齐全时，每个架构的任务都会签名 App 和 DMG，将最终 DMG 提交给 Apple，附上票据，并通过 Gatekeeper 验证后再上传安装包。五项都未配置时继续使用临时签名。仅配置部分凭据，或者签名、公证、票据或磁盘映像校验失败时，发布构建会停止。请勿将凭据提交到仓库。请在对应架构的 Mac 上打包，避免将错误架构的 scrcpy 放入 DMG。
 
 对于确认来自可信来源、但未公证的安装包，如果 macOS 阻止打开，可先将 Droid Bridge 拖到“应用程序”，再在终端中仅移除该应用的下载隔离标记：
 

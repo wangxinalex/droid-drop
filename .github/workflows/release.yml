@@ -19,7 +19,7 @@ jobs:
           - arch: x64
             runner: macos-15-intel
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,46 +33,14 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run prepare:scrcpy
-      - name: Sign and build DMG
-        id: package
-        shell: bash
+      - name: Build, sign, and verify DMG
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          supplied=0
-          for name in CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID; do
-            [[ -z "${!name}" ]] || supplied=$((supplied + 1))
-          done
-          if [[ $supplied -eq 0 ]]; then
-            # electron-builder treats an empty CSC_LINK as a certificate path.
-            unset CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID
-            echo "mode=adhoc" >> "$GITHUB_OUTPUT"
-            npx electron-builder --mac dmg --publish never --config.mac.identity=- --config.mac.hardenedRuntime=false --config.mac.notarize=false
-          elif [[ $supplied -eq 5 ]]; then
-            echo "mode=notarized" >> "$GITHUB_OUTPUT"
-            npx electron-builder --mac dmg --publish never --config.forceCodeSigning=true --config.mac.notarize=true
-          else
-            echo "Configure all five Apple signing and notarization secrets, or leave all of them unset." >&2
-            exit 1
-          fi
-      - name: Verify packaged application
-        shell: bash
-        run: |
-          shopt -s nullglob
-          apps=(dist/mac*/'Droid Bridge.app')
-          if [[ ${#apps[@]} -ne 1 ]]; then
-            echo "Expected exactly one packaged Droid Bridge.app" >&2
-            exit 1
-          fi
-          codesign --verify --deep --strict --verbose=2 "${apps[0]}"
-          if [[ "${{ steps.package.outputs.mode }}" == notarized ]]; then
-            xcrun stapler validate "${apps[0]}"
-            spctl --assess --type execute --verbose=4 "${apps[0]}"
-          fi
+        run: bash scripts/package-release-macos.sh
       - uses: actions/upload-artifact@v4
         with:
           name: dmg-${{ matrix.arch }}
